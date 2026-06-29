@@ -19,7 +19,7 @@ class LeaveResponse(BaseModel):
     status: str
 
     class Config:
-        from_attributes = True
+        from_attributes = True   # ← change this
 
 class LeaveUpdate(BaseModel):
     leave_type: str

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, DateTime, ForeignKey
+from sqlalchemy import Column, Integer, String, Date, DateTime
 from datetime import datetime
 
 from app.database import Base
@@ -19,12 +19,10 @@ class LeaveRequest(Base):
 
     reason = Column(String(500), nullable=False)
 
-    attachment = Column(String(255), nullable=True)
-
     status = Column(String(20), default="Pending")
 
     admin_remark = Column(String(500), nullable=True)
 
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    support_document = Column(String(255), nullable=True)
+    document = Column(String(255), nullable=True)

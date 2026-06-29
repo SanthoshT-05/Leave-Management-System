@@ -5,6 +5,7 @@ from app.models.leave import LeaveRequest
 from app.schemas.leave_schema import LeaveCreate
 from app.dependencies.auth import get_current_user
 from app.schemas.leave_schema import LeaveUpdate
+from datetime import date
 
 import os
 import shutil
@@ -19,8 +20,8 @@ router = APIRouter(
 @router.post("/apply")
 def apply_leave(
     leave_type: str = Form(...),
-    start_date: str = Form(...),
-    end_date: str = Form(...),
+    start_date: date = Form(...),
+    end_date: date = Form(...),
     reason: str = Form(...),
     document: UploadFile = File(None),
     current_user=Depends(get_current_user),
@@ -28,14 +29,16 @@ def apply_leave(
 ):
 
     filename = None
+    filepath = None
 
     if document:
 
-        os.makedirs("uploads", exist_ok=True)
+        folder = "uploads/leave_documents"
+        os.makedirs(folder, exist_ok=True)
 
-        filename = document.filename
+        filename = f"{current_user['employee_id']}_{document.filename}"
 
-        filepath = os.path.join("uploads", filename)
+        filepath = os.path.join(folder, filename)
 
         with open(filepath, "wb") as buffer:
             shutil.copyfileobj(document.file, buffer)
@@ -46,7 +49,7 @@ def apply_leave(
         start_date=start_date,
         end_date=end_date,
         reason=reason,
-        support_document=filename
+        document=filepath
     )
 
     db.add(new_leave)
@@ -54,9 +57,16 @@ def apply_leave(
     db.refresh(new_leave)
 
     return {
-        "message": "Leave Applied Successfully",
-        "leave_id": new_leave.id
+    "message": "Leave Applied Successfully",
+    "leave": {
+        "id": new_leave.id,
+        "leave_type": new_leave.leave_type,
+        "start_date": new_leave.start_date,
+        "end_date": new_leave.end_date,
+        "status": new_leave.status,
+        "document": new_leave.document
     }
+}
 @router.get("/my-leaves")
 def my_leaves(
     current_user=Depends(get_current_user),
@@ -67,7 +77,20 @@ def my_leaves(
         LeaveRequest.employee_id == current_user["employee_id"]
     ).all()
 
-    return leaves
+    return [
+    {
+        "id": leave.id,
+        "leave_type": leave.leave_type,
+        "start_date": leave.start_date,
+        "end_date": leave.end_date,
+        "reason": leave.reason,
+        "status": leave.status,
+        "document": leave.document,
+        "admin_remark": leave.admin_remark,
+        "created_at": leave.created_at
+    }
+    for leave in leaves
+]
 
 @router.put("/update/{leave_id}")
 def update_leave(
@@ -103,10 +126,18 @@ def update_leave(
     db.refresh(leave)
 
     return {
-        "message": "Leave updated successfully",
-        "leave": leave
+    "message": "Leave updated successfully",
+    "leave": {
+        "id": leave.id,
+        "leave_type": leave.leave_type,
+        "start_date": leave.start_date,
+        "end_date": leave.end_date,
+        "reason": leave.reason,
+        "status": leave.status,
+        "document": leave.document,
+        "admin_remark": leave.admin_remark
     }
-
+}
 @router.delete("/delete/{leave_id}")
 def delete_leave(
     leave_id: int,
@@ -131,6 +162,9 @@ def delete_leave(
             detail="Approved or Rejected leave cannot be deleted"
         )
 
+    if leave.document and os.path.exists(leave.document):
+        os.remove(leave.document)
+    
     db.delete(leave)
     db.commit()
 

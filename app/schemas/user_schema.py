@@ -16,7 +16,7 @@ class UserResponse(BaseModel):
     role: str
 
     class Config:
-        orm_mode = True
+        from_attributes = True   # ← change this
     
 class UserLogin(BaseModel):
     email: EmailStr
