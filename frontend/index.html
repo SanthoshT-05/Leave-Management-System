@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Leave Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════════ */
+:root {
+  --navy:      #0D1B3E;
+  --navy-light:#1A2E5A;
+  --blue:      #1976D2;
+  --blue-hover:#1565C0;
+  --blue-light:#E3F2FD;
+  --green:     #2E7D32;
+  --green-bg:  #E8F5E9;
+  --red:       #C62828;
+  --red-bg:    #FFEBEE;
+  --amber:     #E65100;
+  --amber-bg:  #FFF3E0;
+  --white:     #FFFFFF;
+  --surface:   #F4F6F9;
+  --border:    #E0E7EF;
+  --text:      #1A2E5A;
+  --text-muted:#6B7A99;
+  --sidebar-w: 220px;
+  --radius:    10px;
+  --shadow:    0 2px 12px rgba(13,27,62,.10);
+  --shadow-md: 0 4px 24px rgba(13,27,62,.14);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; background: var(--surface); color: var(--text); font-size: 14px; min-height: 100vh; }
+a { text-decoration: none; color: var(--blue); }
+button { cursor: pointer; font-family: inherit; }
+input, select, textarea { font-family: inherit; }
+
+/* ── Utilities ── */
+.hidden   { display: none !important; }
+.flex     { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-4    { gap: 16px; }
+.gap-2    { gap: 8px; }
+.center   { display: flex; align-items: center; justify-content: center; }
+.ml-auto  { margin-left: auto; }
+.mt-1     { margin-top: 4px; }
+.mt-2     { margin-top: 8px; }
+.mt-3     { margin-top: 12px; }
+.mt-4     { margin-top: 16px; }
+.text-sm  { font-size: 12px; }
+.text-muted { color: var(--text-muted); }
+.fw-600   { font-weight: 600; }
+.fw-700   { font-weight: 700; }
+
+/* ════════════════════════════════════════════════════════════
+   AUTH PAGES (full-screen centered)
+════════════════════════════════════════════════════════════ */
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 50%, #1565C0 100%);
+  padding: 24px;
+}
+.auth-card {
+  background: var(--white);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 36px;
+}
+.auth-card .brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 18px; font-weight: 700; color: var(--navy);
+  margin-bottom: 28px;
+}
+.auth-card .brand-icon {
+  width: 36px; height: 36px; background: var(--blue);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; color: #fff; font-size: 18px;
+}
+.auth-title { font-size: 22px; font-weight: 700; color: var(--navy); }
+.auth-sub   { color: var(--text-muted); margin-top: 4px; margin-bottom: 24px; font-size: 13px; }
+
+/* Register split layout */
+.register-layout {
+  display: flex; align-items: stretch;
+  background: var(--white); border-radius: 16px;
+  box-shadow: var(--shadow-md); width: 100%; max-width: 760px; overflow: hidden;
+}
+.register-left {
+  background: linear-gradient(160deg, var(--navy) 0%, #1565C0 100%);
+  color: #fff; padding: 40px 32px; flex: 0 0 260px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.register-left h2 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+.register-left p  { font-size: 13px; opacity: .8; line-height: 1.6; }
+.register-left .illus { font-size: 72px; margin-bottom: 20px; }
+.register-right { padding: 36px 32px; flex: 1; }
+
+/* ─ Form elements ─ */
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.form-control {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius); font-size: 13px; color: var(--text);
+  background: var(--white); transition: border .2s, box-shadow .2s; outline: none;
+}
+.form-control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(25,118,210,.12); }
+.form-control.error-field { border-color: var(--red); }
+.input-wrap { position: relative; }
+.input-wrap .eye-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ─ Buttons ─ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 20px; border-radius: var(--radius); font-size: 13px;
+  font-weight: 600; border: none; transition: background .18s, transform .1s; cursor: pointer;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-primary:disabled { background: #90CAF9; cursor: not-allowed; }
+.btn-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+.btn-outline:hover { background: var(--blue-light); }
+.btn-danger  { background: var(--red); color: #fff; }
+.btn-danger:hover { background: #B71C1C; }
+.btn-ghost   { background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); }
+.btn-ghost:hover { background: var(--surface); }
+.btn-success { background: var(--green); color: #fff; }
+.btn-block   { width: 100%; }
+.btn-sm      { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+.btn-icon    { padding: 7px; border-radius: 8px; background: none; border: none; }
+.btn-icon:hover { background: var(--surface); }
+
+/* ─ Checkbox / Terms ─ */
+.checkbox-row { display: flex; align-items: flex-start; gap: 8px; }
+.checkbox-row input[type=checkbox] { margin-top: 2px; accent-color: var(--blue); width: 15px; height: 15px; flex-shrink: 0; }
+.checkbox-row label { font-size: 12px; color: var(--text-muted); }
+
+/* ─ Divider ─ */
+.divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+
+/* ─ Alert / Error banner ─ */
+.alert { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 14px; }
+.alert-error   { background: var(--red-bg); color: var(--red); }
+.alert-success { background: var(--green-bg); color: var(--green); }
+
+/* ════════════════════════════════════════════════════════════
+   APP SHELL — SIDEBAR + MAIN
+════════════════════════════════════════════════════════════ */
+.app-shell {
+  display: flex; min-height: 100vh;
+}
+.sidebar {
+  width: var(--sidebar-w); background: var(--navy); color: #fff;
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0;
+  height: 100vh; z-index: 100; overflow-y: auto;
+}
+.sidebar-brand {
+  padding: 20px 20px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 700; color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.sidebar-brand .brand-icon {
+  width: 32px; height: 32px; background: var(--blue);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-size: 16px;
+}
+.sidebar-nav { flex: 1; padding: 12px 0; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px; color: rgba(255,255,255,.7);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  border: none; background: none; width: 100%; text-align: left;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover   { background: rgba(255,255,255,.08); color: #fff; }
+.nav-item.active  { background: var(--blue); color: #fff; border-radius: 0 8px 8px 0; margin-right: 12px; }
+.nav-item .icon   { font-size: 16px; flex-shrink: 0; }
+
+/* Main area */
+.main-area {
+  margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column;
+}
+.topbar {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 0 28px; height: 60px; display: flex; align-items: center;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-title { font-size: 18px; font-weight: 700; color: var(--navy); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+
+/* Page content */
+.page-content { padding: 28px; flex: 1; }
+.page-content > * + * { margin-top: 20px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 24px;
+}
+.card-sm { padding: 16px 20px; }
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 20px;
+}
+.card-title { font-size: 16px; font-weight: 700; color: var(--navy); }
+
+/* ── Stat cards (dashboard) ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.stat-card {
+  background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 20px; display: flex; align-items: center; gap: 16px;
+}
+.stat-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.stat-icon.blue   { background: var(--blue-light); }
+.stat-icon.green  { background: var(--green-bg); }
+.stat-icon.amber  { background: var(--amber-bg); }
+.stat-icon.red    { background: var(--red-bg); }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.stat-value { font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1; }
+
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-muted); padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border); }
+td { padding: 12px 14px; font-size: 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #FAFCFF; }
+.table-footer { padding: 12px 14px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border); }
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 10px;
+  border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.badge-pending  { background: var(--amber-bg); color: var(--amber); }
+.badge-approved { background: var(--green-bg); color: var(--green); }
+.badge-rejected { background: var(--red-bg);   color: var(--red);   }
+.badge-employee { background: var(--blue-light); color: var(--blue); }
+.badge-admin    { background: #F3E5F5; color: #6A1B9A; }
+
+/* ── Icon action buttons in table ── */
+.action-btns { display: flex; gap: 4px; }
+.action-btn {
+  width: 28px; height: 28px; border-radius: 6px; border: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; cursor: pointer; transition: background .15s;
+}
+.action-btn.view   { background: var(--blue-light); color: var(--blue); }
+.action-btn.edit   { background: var(--amber-bg);   color: var(--amber); }
+.action-btn.del    { background: var(--red-bg);     color: var(--red); }
+.action-btn.ok     { background: var(--green-bg);   color: var(--green); }
+.action-btn.reject { background: var(--red-bg);     color: var(--red); }
+
+/* ── Two-column form layout in card ── */
+.form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ── Success / Confirm modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.45);
+  display: flex; align-items: center; justify-content: center; z-index: 200;
+}
+.modal {
+  background: var(--white); border-radius: 16px; box-shadow: var(--shadow-md);
+  padding: 36px 32px; max-width: 380px; width: 90%; text-align: center;
+}
+.modal-icon { font-size: 56px; margin-bottom: 16px; }
+.modal-title { font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+.modal-sub   { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; }
+.modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+/* ── Profile display ── */
+.profile-avatar-lg {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--blue); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 700; flex-shrink: 0;
+}
+.profile-info-row { display: flex; align-items: flex-start; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.profile-info-row:last-child { border-bottom: none; }
+.profile-info-label { font-size: 12px; color: var(--text-muted); min-width: 130px; }
+.profile-info-value { font-size: 13px; font-weight: 600; color: var(--navy); }
+
+/* ── Leave summary donut (CSS only) ── */
+.chart-wrap { display: flex; align-items: center; gap: 24px; padding-top: 8px; }
+.donut-wrap { position: relative; width: 100px; height: 100px; }
+.donut-wrap svg { transform: rotate(-90deg); }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.donut-center span { font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1; }
+.donut-center small { font-size: 10px; color: var(--text-muted); }
+.legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── Filter bar ── */
+.filter-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.filter-bar select { padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; outline: none; }
+
+/* ── Logout success ── */
+.logout-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, var(--navy) 0%, #1565C0 100%);
+}
+.logout-card { text-align: center; padding: 48px 40px; max-width: 380px; }
+.logout-card .lc-icon { font-size: 80px; margin-bottom: 20px; }
+.logout-card h2 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+.logout-card p  { color: rgba(255,255,255,.75); margin-bottom: 28px; }
+
+/* ── Spinner ── */
+.spinner {
+  width: 18px; height: 18px; border: 2px solid rgba(255,255,255,.4);
+  border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Toast ── */
+#toast-container {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--navy); color: #fff; padding: 12px 18px; border-radius: 10px;
+  font-size: 13px; box-shadow: var(--shadow-md); animation: slideIn .3s ease;
+  max-width: 320px;
+}
+.toast.success { background: var(--green); }
+.toast.error   { background: var(--red); }
+@keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── Stars (login) ── */
+.stars { color: #FFC107; letter-spacing: 2px; font-size: 16px; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform .3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main-area { margin-left: 0; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .form-2col, .form-grid { grid-template-columns: 1fr; }
+  .register-layout { flex-direction: column; }
+  .register-left { flex: none; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .auth-card  { padding: 28px 20px; }
+}
+
+/* ── Admin bar charts ── */
+.bar-group { display: flex; align-items: flex-end; gap: 8px; height: 80px; padding-top: 8px; }
+.bar { border-radius: 4px 4px 0 0; min-width: 28px; transition: height .4s ease; }
+.bar-label { font-size: 10px; color: var(--text-muted); text-align: center; margin-top: 4px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     TOAST CONTAINER
+════════════════════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ════════════════════════════════════════════════════════════
+     MODAL (shared)
+════════════════════════════════════════════════════════════ -->
+<div id="modal-overlay" class="modal-overlay hidden">
+  <div class="modal" id="modal-box">
+    <div class="modal-icon" id="modal-icon">✅</div>
+    <div class="modal-title" id="modal-title">Success</div>
+    <div class="modal-sub" id="modal-sub">Action completed.</div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE: REGISTER  (#page-register)
+════════════════════════════════════════════════════════════ -->
+<div id="page-register" class="auth-page hidden">
+  <div class="register-layout">
+    <div class="register-left">
+      <div class="illus">💼</div>
+      <h2>Create Your Account</h2>
+      <p>Start your leave management journey with us. Manage your time-off requests efficiently.</p>
+    </div>
+    <div class="register-right">
+      <div class="brand">
+        <div class="brand-icon">📋</div>
+        Leave Management
+      </div>
+      <h2 class="auth-title">Register</h2>
+      <p class="auth-sub">Fill in your details to create an account.</p>
+      <div id="reg-alert" class="alert alert-error hidden"></div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input class="form-control" id="reg-name" placeholder="Enter full name" type="text"/>
+      </div>
+      <div class="form-group">
+        <label>Employee ID</label>
+        <input class="form-control" id="reg-empid" placeholder="Enter employee ID (e.g. EMP001)" type="text"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="form-control" id="reg-email" placeholder="Enter email" type="email"/>
+      </div>
+      <div class="form-2col">
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <input class="form-control" id="reg-pass" placeholder="Enter password" type="password"/>
+            <button class="eye-btn" onclick="togglePass('reg-pass',this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <div class="input-wrap">
+            <input class="form-control" id="reg-cpass" placeholder="Confirm password" type="password"/>
+            <button class="eye-btn" onclick="togglePass('reg-cpass',this)">👁</button>
+          </div>
+        </div>
+      </div>
+      <div class="checkbox-row mt-2 mb-3" style="margin-bottom:16px">
+        <input type="checkbox" id="reg-terms"/>
+        <label for="reg-terms">I agree to the <a href="#">Terms and Conditions</a></label>
+      </div>
+      <button class="btn btn-primary btn-block" id="reg-btn" onclick="handleRegister()">
+        Register
+      </button>
+      <p class="text-sm text-muted mt-3" style="text-align:center">
+        Already have an account? <a href="#" onclick="showPage('page-login')">Login</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE: LOGIN  (#page-login)
+════════════════════════════════════════════════════════════ -->
+<div id="page-login" class="auth-page hidden">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">📋</div>
+      Leave Management
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+      <div style="font-size:48px">🔐</div>
+      <div>
+        <h2 class="auth-title">Welcome Back!</h2>
+        <p class="auth-sub" style="margin-bottom:0">Login to your account to continue.</p>
+        <div class="stars">★★★★★</div>
+      </div>
+    </div>
+    <div id="login-alert" class="alert alert-error hidden"></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input class="form-control" id="login-email" placeholder="Enter email" type="email"/>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <input class="form-control" id="login-pass" placeholder="Enter password" type="password"/>
+        <button class="eye-btn" onclick="togglePass('login-pass',this)">👁</button>
+      </div>
+      <div style="text-align:right;margin-top:4px">
+        <a href="#" class="text-sm" onclick="showPage('page-forgot')">Forgot Password?</a>
+      </div>
+    </div>
+    <div class="checkbox-row" style="margin-bottom:16px">
+      <input type="checkbox" id="login-remember"/>
+      <label for="login-remember">Remember me</label>
+    </div>
+    <button class="btn btn-primary btn-block" id="login-btn" onclick="handleLogin()">Login</button>
+    <p class="text-sm text-muted mt-3" style="text-align:center">
+      Don't have an account? <a href="#" onclick="showPage('page-register')">Register</a>
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE: FORGOT PASSWORD  (#page-forgot)
+════════════════════════════════════════════════════════════ -->
+<div id="page-forgot" class="auth-page hidden">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:24px">
+      <div style="font-size:56px;margin-bottom:12px">🔒</div>
+      <h2 class="auth-title">Forgot Password?</h2>
+      <p class="auth-sub">Enter your email and we'll send you instructions to reset your password.</p>
+    </div>
+    <div id="forgot-alert" class="alert hidden"></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input class="form-control" id="forgot-email" placeholder="Enter your registered email" type="email"/>
+    </div>
+    <div class="form-group">
+      <label>New Password</label>
+      <div class="input-wrap">
+        <input class="form-control" id="forgot-newpass" placeholder="Enter your new password" type="password"/>
+        <button class="eye-btn" onclick="togglePass('forgot-newpass',this)">👁</button>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" id="forgot-btn" onclick="handleForgot()">Reset Password</button>
+    <p class="text-sm text-muted mt-3" style="text-align:center">
+      Remember your password? <a href="#" onclick="showPage('page-login')">Login</a>
+    </p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     PAGE: LOGOUT SUCCESS  (#page-logout)
+════════════════════════════════════════════════════════════ -->
+<div id="page-logout" class="logout-page hidden">
+  <div class="logout-card">
+    <div class="lc-icon">✅</div>
+    <h2>Logged Out Successfully!</h2>
+    <p>You have been logged out of your account.</p>
+    <button class="btn btn-primary" onclick="showPage('page-login')">Login Again</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     APP SHELL  (#app-shell)
+════════════════════════════════════════════════════════════ -->
+<div id="app-shell" class="app-shell hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">📋</div>
+      Leave Management
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <button class="nav-item active" data-page="page-dashboard" onclick="navTo('page-dashboard',this)">
+        <span class="icon">🏠</span> Dashboard
+      </button>
+      <button class="nav-item" data-page="page-apply" onclick="navTo('page-apply',this)">
+        <span class="icon">📝</span> Apply Leave
+      </button>
+      <button class="nav-item" data-page="page-my-leaves" onclick="navTo('page-my-leaves',this)">
+        <span class="icon">📅</span> My Leaves
+      </button>
+      <button class="nav-item" id="nav-admin-leaves" data-page="page-admin-leaves" onclick="navTo('page-admin-leaves',this)" style="display:none">
+        <span class="icon">📋</span> All Leaves
+      </button>
+      <button class="nav-item" id="nav-emp-list" data-page="page-emp-list" onclick="navTo('page-emp-list',this)" style="display:none">
+        <span class="icon">👥</span> Employee List
+      </button>
+      <button class="nav-item" data-page="page-profile" onclick="navTo('page-profile',this)">
+        <span class="icon">👤</span> Profile
+      </button>
+      <button class="nav-item" data-page="page-change-pass" onclick="navTo('page-change-pass',this)">
+        <span class="icon">🔑</span> Change Password
+      </button>
+      <button class="nav-item" onclick="handleLogout()">
+        <span class="icon">🚪</span> Logout
+      </button>
+    </nav>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+    <header class="topbar">
+      <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
+      <div class="topbar-right">
+        <div class="avatar" id="topbar-avatar">U</div>
+        <span id="topbar-name" style="font-size:13px;font-weight:600;color:var(--navy)">User</span>
+      </div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ─── DASHBOARD ─────────────────────────────────────── -->
+      <div id="page-dashboard" class="hidden">
+        <!-- Employee Dashboard -->
+        <div id="emp-dashboard">
+          <div class="stats-grid" id="emp-stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">📋</div>
+              <div><div class="stat-label">Total Leaves</div><div class="stat-value" id="emp-total">—</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">✅</div>
+              <div><div class="stat-label">Approved</div><div class="stat-value" id="emp-approved">—</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon amber">⏳</div>
+              <div><div class="stat-label">Pending</div><div class="stat-value" id="emp-pending">—</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red">❌</div>
+              <div><div class="stat-label">Rejected</div><div class="stat-value" id="emp-rejected">—</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Leave Summary</span>
+            </div>
+            <div class="chart-wrap">
+              <div class="donut-wrap">
+                <svg width="100" height="100" viewBox="0 0 42 42">
+                  <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#E0E7EF" stroke-width="4"/>
+                  <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#2E7D32" stroke-width="4"
+                    stroke-dasharray="40 60" stroke-dashoffset="0" id="donut-approved"/>
+                  <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#E65100" stroke-width="4"
+                    stroke-dasharray="20 80" stroke-dashoffset="-40" id="donut-pending"/>
+                  <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#C62828" stroke-width="4"
+                    stroke-dasharray="10 90" stroke-dashoffset="-60" id="donut-rejected"/>
+                </svg>
+                <div class="donut-center">
+                  <span id="donut-total">0</span>
+                  <small>Total</small>
+                </div>
+              </div>
+              <div>
+                <div class="legend-item"><div class="legend-dot" style="background:#2E7D32"></div>Approved</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#E65100"></div>Pending</div>
+                <div class="legend-item"><div class="legend-dot" style="background:#C62828"></div>Rejected</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="admin-dashboard" style="display:none">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon blue">📋</div>
+              <div><div class="stat-label">Total Requests</div><div class="stat-value" id="adm-total">—</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon green">✅</div>
+              <div><div class="stat-label">Approved</div><div class="stat-value" id="adm-approved">—</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon amber">⏳</div>
+              <div><div class="stat-label">Pending</div><div class="stat-value" id="adm-pending">—</div></div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon red">❌</div>
+              <div><div class="stat-label">Rejected</div><div class="stat-value" id="adm-rejected">—</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Requests Overview</span></div>
+            <div class="chart-wrap" style="gap:16px;align-items:flex-end">
+              <div class="bar-col">
+                <div class="bar" style="background:var(--green);height:60px" id="adm-bar-approved"></div>
+                <div class="bar-label">Approved</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar" style="background:var(--amber);height:40px" id="adm-bar-pending"></div>
+                <div class="bar-label">Pending</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar" style="background:var(--red);height:20px" id="adm-bar-rejected"></div>
+                <div class="bar-label">Rejected</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── APPLY LEAVE ────────────────────────────────────── -->
+      <div id="page-apply" class="hidden">
+        <div class="card" style="max-width:620px">
+          <div class="card-header">
+            <span class="card-title">Apply Leave</span>
+          </div>
+          <div id="apply-alert" class="alert hidden"></div>
+          <div class="form-group">
+            <label>Leave Type</label>
+            <select class="form-control" id="apply-type">
+              <option value="">Select leave type</option>
+              <option>Casual Leave</option>
+              <option>Sick Leave</option>
+              <option>Earned Leave</option>
+              <option>Maternity Leave</option>
+              <option>Paternity Leave</option>
+            </select>
+          </div>
+          <div class="form-2col">
+            <div class="form-group">
+              <label>From Date</label>
+              <input class="form-control" id="apply-from" type="date"/>
+            </div>
+            <div class="form-group">
+              <label>To Date</label>
+              <input class="form-control" id="apply-to" type="date"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Reason</label>
+            <textarea class="form-control" id="apply-reason" rows="3" placeholder="Enter reason for leave"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Upload Document (Optional)</label>
+            <input class="form-control" id="apply-doc" type="file" accept=".pdf,.jpg,.png"/>
+          </div>
+          <button class="btn btn-primary btn-block" id="apply-btn" onclick="handleApplyLeave()">
+            Submit Leave
+          </button>
+        </div>
+      </div>
+
+      <!-- ─── MY LEAVES ─────────────────────────────────────── -->
+      <div id="page-my-leaves" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">My Leaves</span>
+            <button class="btn btn-primary btn-sm" onclick="navTo('page-apply',null)">+ Apply Leave</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Leave Type</th><th>From</th><th>To</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="my-leaves-body">
+                <tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="my-leaves-footer">Showing — entries</div>
+        </div>
+      </div>
+
+      <!-- ─── UPDATE LEAVE ──────────────────────────────────── -->
+      <div id="page-update-leave" class="hidden">
+        <div class="card" style="max-width:620px">
+          <div class="card-header">
+            <span class="card-title">Update Leave</span>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('page-my-leaves',null)">← Back</button>
+          </div>
+          <div id="update-alert" class="alert hidden"></div>
+          <input type="hidden" id="update-leave-id"/>
+          <div class="form-group">
+            <label>Leave Type</label>
+            <select class="form-control" id="update-type">
+              <option>Casual Leave</option><option>Sick Leave</option>
+              <option>Earned Leave</option><option>Maternity Leave</option><option>Paternity Leave</option>
+            </select>
+          </div>
+          <div class="form-2col">
+            <div class="form-group">
+              <label>From Date</label>
+              <input class="form-control" id="update-from" type="date"/>
+            </div>
+            <div class="form-group">
+              <label>To Date</label>
+              <input class="form-control" id="update-to" type="date"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Reason</label>
+            <textarea class="form-control" id="update-reason" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Upload Document (Optional)</label>
+            <input class="form-control" id="update-doc" type="file" accept=".pdf,.jpg,.png"/>
+          </div>
+          <button class="btn btn-primary btn-block" id="update-btn" onclick="handleUpdateLeave()">Update Leave</button>
+        </div>
+      </div>
+
+      <!-- ─── ADMIN: ALL LEAVES ─────────────────────────────── -->
+      <div id="page-admin-leaves" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">All Leave Requests</span>
+            <div class="filter-bar" style="margin-bottom:0">
+              <select id="admin-filter" onchange="loadAdminLeaves()">
+                <option value="">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="admin-leaves-body">
+                <tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-footer" id="admin-leaves-footer">Showing — entries</div>
+        </div>
+      </div>
+
+      <!-- ─── PROFILE VIEW ──────────────────────────────────── -->
+      <div id="page-profile" class="hidden">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <!-- My Profile (14. GET /profile/me) -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">My Profile</span>
+              <button class="btn btn-outline btn-sm" onclick="navTo('page-edit-profile',null)">Edit</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px">
+              <div class="profile-avatar-lg" id="profile-avatar-lg">U</div>
+              <div>
+                <div style="font-size:16px;font-weight:700" id="profile-fullname">—</div>
+                <div class="text-muted text-sm" id="profile-email-display">—</div>
+                <div style="margin-top:6px"><span class="badge" id="profile-role-badge">—</span></div>
+              </div>
+            </div>
+            <div class="profile-info-row"><span class="profile-info-label">Employee ID</span><span class="profile-info-value" id="profile-emp-id">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Department</span><span class="profile-info-value" id="profile-dept">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Date of Joining</span><span class="profile-info-value" id="profile-doj">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Phone</span><span class="profile-info-value" id="profile-phone">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Address</span><span class="profile-info-value" id="profile-address">—</span></div>
+          </div>
+          <!-- Auth /me card (3. GET /auth/me) -->
+          <div class="card">
+            <div class="card-header"><span class="card-title">Account Details</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Full Name</span><span class="profile-info-value" id="me-fullname">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Email</span><span class="profile-info-value" id="me-email">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Role</span><span class="profile-info-value" id="me-role">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Employee ID</span><span class="profile-info-value" id="me-empid">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Department</span><span class="profile-info-value" id="me-dept">—</span></div>
+            <div class="profile-info-row"><span class="profile-info-label">Date of Joining</span><span class="profile-info-value" id="me-doj">—</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── EDIT PROFILE (15. PUT /profile/update) ────────── -->
+      <div id="page-edit-profile" class="hidden">
+        <div class="card" style="max-width:560px">
+          <div class="card-header">
+            <span class="card-title">Update Profile</span>
+            <button class="btn btn-ghost btn-sm" onclick="navTo('page-profile',null)">← Back</button>
+          </div>
+          <div id="edit-profile-alert" class="alert hidden"></div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input class="form-control" id="ep-name" type="text"/>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input class="form-control" id="ep-email" type="email"/>
+          </div>
+          <button class="btn btn-primary btn-block" id="ep-btn" onclick="handleUpdateProfile()">Update Profile</button>
+        </div>
+      </div>
+
+      <!-- ─── CHANGE PASSWORD (4. PUT /auth/change-password) ── -->
+      <div id="page-change-pass" class="hidden">
+        <div class="card" style="max-width:480px">
+          <div class="card-header"><span class="card-title">Change Password</span></div>
+          <div id="cp-alert" class="alert hidden"></div>
+          <div class="form-group">
+            <label>Current Password</label>
+            <div class="input-wrap">
+              <input class="form-control" id="cp-current" placeholder="Enter current password" type="password"/>
+              <button class="eye-btn" onclick="togglePass('cp-current',this)">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>New Password</label>
+            <div class="input-wrap">
+              <input class="form-control" id="cp-new" placeholder="Enter new password" type="password"/>
+              <button class="eye-btn" onclick="togglePass('cp-new',this)">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm New Password</label>
+            <div class="input-wrap">
+              <input class="form-control" id="cp-confirm" placeholder="Confirm new password" type="password"/>
+              <button class="eye-btn" onclick="togglePass('cp-confirm',this)">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="cp-btn" onclick="handleChangePassword()">Update Password</button>
+        </div>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-area -->
+</div><!-- /app-shell -->
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────
+window.API_BASE_URL = 'http://localhost:8000'; // ← change to your backend URL
+
+const BASE_URL = window.API_BASE_URL;
+
+// ─── TOKEN HELPERS ───────────────────────────────────────────
+const getToken = () => localStorage.getItem('access_token');
+const setToken = t  => localStorage.setItem('access_token', t);
+const removeToken = () => { localStorage.removeItem('access_token'); localStorage.removeItem('user'); };
+function authHeaders(isFormData = false) {
+  const h = { Authorization: `Bearer ${getToken()}` };
+  if (!isFormData) h['Content-Type'] = 'application/json';
+  return h;
+}
+async function handleResponse(res) {
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || data.message || `Error ${res.status}`);
+  return data;
+}
+function getStoredUser() { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } }
+
+// ─── TOAST ───────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(() => t.remove(), 3400);
+}
+
+// ─── MODAL ───────────────────────────────────────────────────
+function showModal({ icon, title, sub, actions }) {
+  document.getElementById('modal-icon').textContent  = icon || '✅';
+  document.getElementById('modal-title').textContent = title || '';
+  document.getElementById('modal-sub').textContent   = sub || '';
+  const actEl = document.getElementById('modal-actions');
+  actEl.innerHTML = '';
+  (actions || [{ label:'OK', cls:'btn-primary', fn: closeModal }]).forEach(a => {
+    const btn = document.createElement('button');
+    btn.className = `btn ${a.cls || 'btn-primary'}`;
+    btn.textContent = a.label;
+    btn.onclick = a.fn;
+    actEl.appendChild(btn);
+  });
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+// ─── PAGE ROUTING ─────────────────────────────────────────────
+const AUTH_PAGES = ['page-register','page-login','page-forgot','page-logout'];
+const APP_PAGES  = ['page-dashboard','page-apply','page-my-leaves','page-update-leave',
+                    'page-admin-leaves','page-profile','page-edit-profile','page-change-pass'];
+const TOPBAR_TITLES = {
+  'page-dashboard'    : 'Dashboard',
+  'page-apply'        : 'Apply Leave',
+  'page-my-leaves'    : 'My Leaves',
+  'page-update-leave' : 'Update Leave',
+  'page-admin-leaves' : 'All Leave Requests',
+  'page-profile'      : 'Profile',
+  'page-edit-profile' : 'Update Profile',
+  'page-change-pass'  : 'Change Password',
+};
+
+function showPage(id) {
+  [...AUTH_PAGES, ...APP_PAGES].forEach(p => {
+    const el = document.getElementById(p);
+    if (el) el.classList.add('hidden');
+  });
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('hidden');
+  const isApp = APP_PAGES.includes(id);
+  document.getElementById('app-shell').classList.toggle('hidden', !isApp);
+  AUTH_PAGES.forEach(p => {
+    const a = document.getElementById(p);
+    if (a) {
+      if (p === id) a.classList.remove('hidden');
+    }
+  });
+}
+
+function navTo(pageId, navBtn) {
+  APP_PAGES.forEach(p => {
+    const el = document.getElementById(p);
+    if (el) el.classList.add('hidden');
+  });
+  const el = document.getElementById(pageId);
+  if (el) el.classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  if (navBtn) navBtn.classList.add('active');
+  else {
+    document.querySelectorAll(`.nav-item[data-page="${pageId}"]`).forEach(b => b.classList.add('active'));
+  }
+  const title = TOPBAR_TITLES[pageId] || 'Leave Management';
+  document.getElementById('topbar-title').textContent = title;
+  // Load data on navigate
+  if (pageId === 'page-dashboard')     loadDashboard();
+  if (pageId === 'page-my-leaves')     loadMyLeaves();
+  if (pageId === 'page-admin-leaves')  loadAdminLeaves();
+  if (pageId === 'page-profile')       loadProfile();
+  if (pageId === 'page-edit-profile')  prefillEditProfile();
+}
+
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+function setLoading(btnId, loading) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  if (loading) { btn.disabled = true; btn.dataset.orig = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span>'; }
+  else         { btn.disabled = false; btn.innerHTML = btn.dataset.orig || btn.innerHTML; }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  if (getToken()) {
+    document.getElementById('app-shell').classList.remove('hidden');
+    const user = getStoredUser();
+    setupUserUI(user);
+    navTo('page-dashboard', null);
+  } else {
+    showPage('page-login');
+  }
+});
+
+function setupUserUI(user) {
+  if (!user) return;
+  const initials = (user.full_name || user.name || 'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  document.getElementById('topbar-avatar').textContent = initials;
+  document.getElementById('topbar-name').textContent   = user.full_name || user.name || 'User';
+  if (user.role === 'admin' || user.role === 'Admin') {
+    if (document.getElementById('nav-admin-leaves')) document.getElementById('nav-admin-leaves').style.display = '';
+    if (document.getElementById('nav-emp-list'))     document.getElementById('nav-emp-list').style.display = '';
+    if (document.getElementById('emp-dashboard'))    document.getElementById('emp-dashboard').style.display  = 'none';
+    if (document.getElementById('admin-dashboard'))  document.getElementById('admin-dashboard').style.display = '';
+  }
+}
+
+// ─── 1. REGISTER ─────────────────────────────────────────────
+async function handleRegister() {
+  const empid = document.getElementById('reg-empid').value.trim();
+  const name  = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass  = document.getElementById('reg-pass').value;
+  const cpass = document.getElementById('reg-cpass').value;
+  const terms = document.getElementById('reg-terms').checked;
+  const alert = document.getElementById('reg-alert');
+  alert.classList.add('hidden');
+
+  if (!empid || !name || !email || !pass || !cpass) { showAlert('reg-alert','error','Please fill all fields.'); return; }
+  if (pass !== cpass) { showAlert('reg-alert','error','Passwords do not match.'); return; }
+  if (!terms)         { showAlert('reg-alert','error','Please accept the Terms and Conditions.'); return; }
+
+  setLoading('reg-btn', true);
+  try {
+    const res = await fetch(`${BASE_URL}/auth/register`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ employee_id: empid, full_name: name, email, password: pass }),
+    });
+    await handleResponse(res);
+    showModal({ icon:'✅', title:'Registered!', sub:'Your account has been created. Please log in.',
+      actions:[{ label:'Go to Login', cls:'btn-primary', fn: ()=>{ closeModal(); showPage('page-login'); } }]
+    });
+  } catch(e) { showAlert('reg-alert','error', e.message); }
+  finally    { setLoading('reg-btn', false); }
+}
+
+// ─── 2. LOGIN ─────────────────────────────────────────────────
+async function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const pass  = document.getElementById('login-pass').value;
+  if (!email || !pass) { showAlert('login-alert','error','Please enter email and password.'); return; }
+  setLoading('login-btn', true);
+  try {
+    // Backend uses OAuth2PasswordRequestForm: must send as form-data with 'username' field
+    const fd = new FormData();
+    fd.append('username', email);
+    fd.append('password', pass);
+    const res = await fetch(`${BASE_URL}/auth/login`, {
+      method:'POST',
+      body: fd,
+    });
+    const data = await handleResponse(res);
+    if (data.access_token) setToken(data.access_token);
+    // Fetch user info from /auth/me after login since backend doesn't return user object on login
+    let user = {};
+    try {
+      user = await fetch(`${BASE_URL}/auth/me`, { headers: authHeaders() }).then(handleResponse);
+      localStorage.setItem('user', JSON.stringify(user));
+    } catch {}
+    setupUserUI(user);
+    document.getElementById('app-shell').classList.remove('hidden');
+    navTo('page-dashboard', null);
+    showPage('page-dashboard');
+    toast('Welcome back, ' + (user.full_name || 'User') + '!');
+  } catch(e) { showAlert('login-alert','error', e.message); }
+  finally    { setLoading('login-btn', false); }
+}
+
+// ─── 5. FORGOT PASSWORD ──────────────────────────────────────
+async function handleForgot() {
+  const email   = document.getElementById('forgot-email').value.trim();
+  const newPass = document.getElementById('forgot-newpass').value;
+  if (!email || !newPass) { showAlert('forgot-alert','error','Please enter your email and new password.'); return; }
+  setLoading('forgot-btn', true);
+  try {
+    const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
+      method:'PUT', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, new_password: newPass }),
+    });
+    await handleResponse(res);
+    showAlert('forgot-alert','success','Password updated successfully! You can now log in.');
+  } catch(e) { showAlert('forgot-alert','error', e.message); }
+  finally    { setLoading('forgot-btn', false); }
+}
+
+// ─── 6. LOGOUT ────────────────────────────────────────────────
+async function handleLogout() {
+  try {
+    await fetch(`${BASE_URL}/auth/logout`, { method:'POST', headers: authHeaders() });
+  } catch {}
+  removeToken();
+  document.getElementById('app-shell').classList.add('hidden');
+  showPage('page-logout');
+}
+
+// ─── 4. CHANGE PASSWORD ──────────────────────────────────────
+async function handleChangePassword() {
+  const cur = document.getElementById('cp-current').value;
+  const nw  = document.getElementById('cp-new').value;
+  const con = document.getElementById('cp-confirm').value;
+  if (!cur || !nw || !con) { showAlert('cp-alert','error','Please fill all fields.'); return; }
+  if (nw !== con)          { showAlert('cp-alert','error','Passwords do not match.'); return; }
+  setLoading('cp-btn', true);
+  try {
+    const res = await fetch(`${BASE_URL}/auth/change-password`, {
+      method:'PUT', headers: authHeaders(),
+      body: JSON.stringify({ old_password: cur, new_password: nw }),
+    });
+    await handleResponse(res);
+    showModal({ icon:'🔑', title:'Password Updated!', sub:'Your password has been changed successfully.',
+      actions:[{ label:'OK', cls:'btn-primary', fn: closeModal }]
+    });
+    document.getElementById('cp-current').value = '';
+    document.getElementById('cp-new').value = '';
+    document.getElementById('cp-confirm').value = '';
+  } catch(e) { showAlert('cp-alert','error', e.message); }
+  finally    { setLoading('cp-btn', false); }
+}
+
+// ─── 3. GET /auth/me + 14. GET /profile/me ───────────────────
+async function loadProfile() {
+  try {
+    // /auth/me returns JWT payload: {sub(email), employee_id, role}
+    // /profile/me returns full User model: {id, employee_id, full_name, email, role, profile_image, is_active, created_at}
+    const [me, prof] = await Promise.all([
+      fetch(`${BASE_URL}/auth/me`, { headers: authHeaders() }).then(handleResponse),
+      fetch(`${BASE_URL}/profile/me`, { headers: authHeaders() }).then(handleResponse),
+    ]);
+    const displayName = prof.full_name || me.full_name || 'U';
+    const initials = displayName.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    document.getElementById('profile-avatar-lg').textContent = initials;
+    document.getElementById('profile-fullname').textContent  = prof.full_name || '—';
+    document.getElementById('profile-email-display').textContent = prof.email || '—';
+    const badge = document.getElementById('profile-role-badge');
+    badge.textContent = prof.role || me.role || '—';
+    badge.className = 'badge ' + ((prof.role||me.role)==='admin'?'badge-admin':'badge-employee');
+    document.getElementById('profile-emp-id').textContent  = prof.employee_id || me.employee_id || '—';
+    // Fields not in backend model — show dashes gracefully
+    if (document.getElementById('profile-dept'))    document.getElementById('profile-dept').textContent    = '—';
+    if (document.getElementById('profile-doj'))     document.getElementById('profile-doj').textContent     = '—';
+    if (document.getElementById('profile-phone'))   document.getElementById('profile-phone').textContent   = '—';
+    if (document.getElementById('profile-address')) document.getElementById('profile-address').textContent = '—';
+    if (document.getElementById('me-fullname')) document.getElementById('me-fullname').textContent = prof.full_name || '—';
+    if (document.getElementById('me-email'))    document.getElementById('me-email').textContent    = prof.email || '—';
+    if (document.getElementById('me-role'))     document.getElementById('me-role').textContent     = prof.role || me.role || '—';
+    if (document.getElementById('me-empid'))    document.getElementById('me-empid').textContent    = prof.employee_id || me.employee_id || '—';
+    if (document.getElementById('me-dept'))     document.getElementById('me-dept').textContent     = '—';
+    if (document.getElementById('me-doj'))      document.getElementById('me-doj').textContent      = fmtDate(prof.created_at);
+    // prefill edit form — backend ProfileUpdate only accepts full_name and email
+    document.getElementById('ep-name').value  = prof.full_name || '';
+    document.getElementById('ep-email').value = prof.email || '';
+  } catch(e) { toast('Failed to load profile: ' + e.message, 'error'); }
+}
+
+// ─── 15. UPDATE PROFILE ──────────────────────────────────────
+function prefillEditProfile() {
+  // data already filled when profile was loaded
+}
+async function handleUpdateProfile() {
+  const name  = document.getElementById('ep-name').value.trim();
+  const email = document.getElementById('ep-email').value.trim();
+  if (!name || !email) { showAlert('edit-profile-alert','error','Full name and email are required.'); return; }
+  setLoading('ep-btn', true);
+  try {
+    const res = await fetch(`${BASE_URL}/profile/update`, {
+      method:'PUT', headers: authHeaders(),
+      body: JSON.stringify({ full_name: name, email: email }),
+    });
+    await handleResponse(res);
+    const user = getStoredUser() || {};
+    user.full_name = name;
+    user.email = email;
+    localStorage.setItem('user', JSON.stringify(user));
+    setupUserUI(user);
+    showModal({ icon:'✅', title:'Profile Updated!', sub:'Your profile has been updated successfully.',
+      actions:[{ label:'OK', cls:'btn-primary', fn: ()=>{ closeModal(); navTo('page-profile', null); } }]
+    });
+  } catch(e) { showAlert('edit-profile-alert','error', e.message); }
+  finally    { setLoading('ep-btn', false); }
+}
+
+// ─── 7. APPLY LEAVE ──────────────────────────────────────────
+async function handleApplyLeave() {
+  const type   = document.getElementById('apply-type').value;
+  const from   = document.getElementById('apply-from').value;
+  const to     = document.getElementById('apply-to').value;
+  const reason = document.getElementById('apply-reason').value.trim();
+  const doc    = document.getElementById('apply-doc').files[0];
+  if (!type || !from || !to || !reason) { showAlert('apply-alert','error','Please fill all required fields.'); return; }
+  if (new Date(from) > new Date(to))   { showAlert('apply-alert','error','From date cannot be after To date.'); return; }
+  setLoading('apply-btn', true);
+  try {
+    const fd = new FormData();
+    fd.append('leave_type', type);
+    fd.append('start_date', from);
+    fd.append('end_date', to);
+    fd.append('reason', reason);
+    if (doc) fd.append('document', doc);
+    const res = await fetch(`${BASE_URL}/leave/apply`, {
+      method:'POST', headers: authHeaders(true), body: fd,
+    });
+    await handleResponse(res);
+    showModal({ icon:'✅', title:'Leave Applied!', sub:'Your leave request has been submitted successfully.',
+      actions:[{ label:'View My Leaves', cls:'btn-primary', fn: ()=>{ closeModal(); navTo('page-my-leaves', null); } }]
+    });
+    document.getElementById('apply-type').value = '';
+    document.getElementById('apply-from').value = '';
+    document.getElementById('apply-to').value   = '';
+    document.getElementById('apply-reason').value = '';
+    document.getElementById('apply-doc').value  = '';
+  } catch(e) { showAlert('apply-alert','error', e.message); }
+  finally    { setLoading('apply-btn', false); }
+}
+
+// ─── 8. MY LEAVES ─────────────────────────────────────────────
+async function loadMyLeaves() {
+  const tbody = document.getElementById('my-leaves-body');
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>';
+  try {
+    const res = await fetch(`${BASE_URL}/leave/my-leaves`, { headers: authHeaders() });
+    const leaves = await handleResponse(res);
+    const arr = Array.isArray(leaves) ? leaves : (leaves.leaves || leaves.data || []);
+    if (!arr.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No leave records found.</td></tr>';
+      document.getElementById('my-leaves-footer').textContent = 'No entries';
+      return;
+    }
+    tbody.innerHTML = arr.map((l, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td>${l.leave_type}</td>
+        <td>${fmtDate(l.start_date)}</td>
+        <td>${fmtDate(l.end_date)}</td>
+        <td><span class="badge badge-${(l.status||'pending').toLowerCase()}">${l.status}</span></td>
+        <td>
+          <div class="action-btns">
+            <button class="action-btn view" title="View" onclick="viewLeaveDetails(${JSON.stringify(l).split('"').join('&quot;')})">👁</button>
+            ${l.status === 'Pending' ? `
+            <button class="action-btn edit" title="Edit" onclick="openEditLeave(${JSON.stringify(l).split('"').join('&quot;')})">✏️</button>
+            <button class="action-btn del"  title="Delete" onclick="confirmDeleteLeave('${l.id || l._id}')">🗑</button>
+            ` : ''}
+          </div>
+        </td>
+      </tr>`).join('');
+    document.getElementById('my-leaves-footer').textContent =
+      `Showing 1 to ${arr.length} of ${arr.length} entries`;
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--red)">${e.message}</td></tr>`;
+  }
+}
+
+function viewLeaveDetails(l) {
+  showModal({
+    icon: l.status === 'Approved' ? '✅' : l.status === 'Rejected' ? '❌' : '⏳',
+    title: l.leave_type,
+    sub: `${fmtDate(l.start_date)} → ${fmtDate(l.end_date)} | ${l.reason}`,
+    actions: [{ label: 'Close', cls: 'btn-primary', fn: closeModal }]
+  });
+}
+
+function openEditLeave(l) {
+  document.getElementById('update-leave-id').value = l.id || l._id;
+  document.getElementById('update-type').value     = l.leave_type;
+  document.getElementById('update-from').value     = isoDate(l.start_date);
+  document.getElementById('update-to').value       = isoDate(l.end_date);
+  document.getElementById('update-reason').value   = l.reason;
+  navTo('page-update-leave', null);
+}
+
+// ─── 9. UPDATE LEAVE ──────────────────────────────────────────
+async function handleUpdateLeave() {
+  const id     = document.getElementById('update-leave-id').value;
+  const type   = document.getElementById('update-type').value;
+  const from   = document.getElementById('update-from').value;
+  const to     = document.getElementById('update-to').value;
+  const reason = document.getElementById('update-reason').value.trim();
+  const doc    = document.getElementById('update-doc').files[0];
+  if (!type || !from || !to || !reason) { showAlert('update-alert','error','Please fill all fields.'); return; }
+  setLoading('update-btn', true);
+  try {
+    // Backend update uses JSON body (LeaveUpdate schema), not FormData
+    const res = await fetch(`${BASE_URL}/leave/update/${id}`, {
+      method:'PUT', headers: authHeaders(),
+      body: JSON.stringify({ leave_type: type, start_date: from, end_date: to, reason }),
+    });
+    await handleResponse(res);
+    showModal({ icon:'✅', title:'Leave Updated!', sub:'Your leave has been updated.',
+      actions:[{ label:'My Leaves', cls:'btn-primary', fn:()=>{ closeModal(); navTo('page-my-leaves',null); } }]
+    });
+  } catch(e) { showAlert('update-alert','error', e.message); }
+  finally    { setLoading('update-btn', false); }
+}
+
+// ─── 10. DELETE LEAVE ─────────────────────────────────────────
+function confirmDeleteLeave(id) {
+  showModal({ icon:'🗑', title:'Delete Leave Request?', sub:'Are you sure you want to delete this leave request?',
+    actions:[
+      { label:'Cancel', cls:'btn-ghost', fn: closeModal },
+      { label:'Delete', cls:'btn-danger', fn: async () => {
+        closeModal();
+        try {
+          const res = await fetch(`${BASE_URL}/leave/delete/${id}`, { method:'DELETE', headers: authHeaders() });
+          await handleResponse(res);
+          toast('Leave deleted.');
+          loadMyLeaves();
+        } catch(e) { toast(e.message,'error'); }
+      }},
+    ]
+  });
+}
+
+// ─── 11. ADMIN ALL LEAVES ─────────────────────────────────────
+async function loadAdminLeaves() {
+  const tbody  = document.getElementById('admin-leaves-body');
+  const status = document.getElementById('admin-filter').value;
+  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>';
+  try {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    const res = await fetch(`${BASE_URL}/admin/leaves?${params}`, { headers: authHeaders() });
+    const data = await handleResponse(res);
+    const arr = Array.isArray(data) ? data : (data.leaves || data.data || []);
+    if (!arr.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No records found.</td></tr>';
+      document.getElementById('admin-leaves-footer').textContent = 'No entries';
+      return;
+    }
+    tbody.innerHTML = arr.map((l, i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>${l.employee_id || '—'}</td>
+        <td>${l.leave_type}</td>
+        <td>${fmtDate(l.start_date)}</td>
+        <td>${fmtDate(l.end_date)}</td>
+        <td><span class="badge badge-${(l.status||'').toLowerCase()}">${l.status}</span></td>
+        <td>
+          <div class="action-btns">
+            ${l.status === 'Pending' ? `
+            <button class="action-btn ok"     title="Approve" onclick="handleApproveLeave('${l.id||l._id}')">✅</button>
+            <button class="action-btn reject"  title="Reject"  onclick="handleRejectLeave('${l.id||l._id}')">❌</button>
+            ` : ''}
+            <button class="action-btn view" title="View" onclick="viewLeaveDetails(${JSON.stringify(l).split('"').join('&quot;')})">👁</button>
+          </div>
+        </td>
+      </tr>`).join('');
+    document.getElementById('admin-leaves-footer').textContent =
+      `Showing 1 to ${arr.length} of ${arr.length} entries`;
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--red)">${e.message}</td></tr>`;
+  }
+}
+
+// ─── 12. ADMIN APPROVE ───────────────────────────────────────
+async function handleApproveLeave(id) {
+  try {
+    const res = await fetch(`${BASE_URL}/admin/approve/${id}`, { method:'PUT', headers: authHeaders() });
+    await handleResponse(res);
+    showModal({ icon:'✅', title:'Leave Approved!', sub:'The leave request has been approved successfully.',
+      actions:[{ label:'OK', cls:'btn-primary', fn:()=>{ closeModal(); loadAdminLeaves(); } }]
+    });
+  } catch(e) { toast(e.message,'error'); }
+}
+
+// ─── 13. ADMIN REJECT ────────────────────────────────────────
+async function handleRejectLeave(id) {
+  showModal({ icon:'❌', title:'Reject Leave?', sub:'Are you sure you want to reject this leave request?',
+    actions:[
+      { label:'Cancel', cls:'btn-ghost', fn: closeModal },
+      { label:'Reject', cls:'btn-danger', fn: async () => {
+        closeModal();
+        try {
+          const res = await fetch(`${BASE_URL}/admin/reject/${id}`, { method:'PUT', headers: authHeaders() });
+          await handleResponse(res);
+          showModal({ icon:'❌', title:'Leave Rejected!', sub:'The leave request has been rejected.',
+            actions:[{ label:'OK', cls:'btn-primary', fn:()=>{ closeModal(); loadAdminLeaves(); } }]
+          });
+        } catch(e) { toast(e.message,'error'); }
+      }},
+    ]
+  });
+}
+
+// ─── 16. DASHBOARD ───────────────────────────────────────────
+async function loadDashboard() {
+  const user = getStoredUser();
+  const isAdmin = user?.role === 'Admin' || user?.role === 'admin';
+  try {
+    // Backend only has GET /dashboard/employee (returns stats for the current user)
+    // Admins also use this endpoint; for a full overview they use GET /admin/leaves
+    const res  = await fetch(`${BASE_URL}/dashboard/employee`, { headers: authHeaders() });
+    const data = await handleResponse(res);
+    const total    = data.total_leaves || 0;
+    const approved = data.approved || 0;
+    const pending  = data.pending  || 0;
+    const rejected = data.rejected || 0;
+
+    if (isAdmin) {
+      // Admin dashboard cards — reuse employee stats
+      if (document.getElementById('adm-total'))    document.getElementById('adm-total').textContent    = total;
+      if (document.getElementById('adm-approved')) document.getElementById('adm-approved').textContent = approved;
+      if (document.getElementById('adm-pending'))  document.getElementById('adm-pending').textContent  = pending;
+      if (document.getElementById('adm-rejected')) document.getElementById('adm-rejected').textContent = rejected;
+      const max = Math.max(approved, pending, rejected, 1);
+      const h = v => Math.max(8, Math.round((v / max) * 80));
+      if (document.getElementById('adm-bar-approved')) document.getElementById('adm-bar-approved').style.height = h(approved) + 'px';
+      if (document.getElementById('adm-bar-pending'))  document.getElementById('adm-bar-pending').style.height  = h(pending)  + 'px';
+      if (document.getElementById('adm-bar-rejected')) document.getElementById('adm-bar-rejected').style.height = h(rejected) + 'px';
+    } else {
+      document.getElementById('emp-total').textContent    = total;
+      document.getElementById('emp-approved').textContent = approved;
+      document.getElementById('emp-pending').textContent  = pending;
+      document.getElementById('emp-rejected').textContent = rejected;
+      document.getElementById('donut-total').textContent  = total;
+      if (total > 0) {
+        const cA = Math.round((approved/total)*100);
+        const cP = Math.round((pending/total)*100);
+        const cR = Math.round((rejected/total)*100);
+        document.getElementById('donut-approved').setAttribute('stroke-dasharray', `${cA} ${100-cA}`);
+        document.getElementById('donut-pending').setAttribute('stroke-dasharray',  `${cP} ${100-cP}`);
+        document.getElementById('donut-pending').setAttribute('stroke-dashoffset', `-${cA}`);
+        document.getElementById('donut-rejected').setAttribute('stroke-dasharray', `${cR} ${100-cR}`);
+        document.getElementById('donut-rejected').setAttribute('stroke-dashoffset',`-${cA+cP}`);
+      }
+    }
+  } catch(e) { console.warn('Dashboard load failed:', e.message); }
+}
+
+// ─── HELPERS ─────────────────────────────────────────────────
+function showAlert(id, type, msg) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 5000);
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  try { return new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' }); }
+  catch { return d; }
+}
+
+function isoDate(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  return dt.toISOString().split('T')[0];
+}
+</script>
+</body>
+</html>
