@@ -33,7 +33,7 @@ def all_leaves(
         "start_date": leave.start_date,
         "end_date": leave.end_date,
         "reason": leave.reason,
-        "document": leave.document,
+        "support_document": leave.support_document,
         "status": leave.status,
         "admin_remark": leave.admin_remark,
         "created_at": leave.created_at

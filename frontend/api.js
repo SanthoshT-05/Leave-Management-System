@@ -26,12 +26,12 @@ async function handleResponse(res) {
 }
 
 // ─── 1. POST /auth/register ──────────────────────────────────
-// Schema: UserRegister { employee_id, full_name, email, password }
-export async function registerUser({ employeeId, fullName, email, password }) {
+// Schema: UserRegister { full_name, email, password } — employee_id is auto-assigned by backend
+export async function registerUser({ fullName, email, password }) {
   const res = await fetch(`${BASE_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ employee_id: employeeId, full_name: fullName, email, password }),
+    body: JSON.stringify({ full_name: fullName, email, password }),
   });
   return handleResponse(res);
 }

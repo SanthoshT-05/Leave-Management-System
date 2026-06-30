@@ -411,10 +411,6 @@ tr:hover td { background: #FAFCFF; }
         <input class="form-control" id="reg-name" placeholder="Enter full name" type="text"/>
       </div>
       <div class="form-group">
-        <label>Employee ID</label>
-        <input class="form-control" id="reg-empid" placeholder="Enter employee ID (e.g. EMP001)" type="text"/>
-      </div>
-      <div class="form-group">
         <label>Email</label>
         <input class="form-control" id="reg-email" placeholder="Enter email" type="email"/>
       </div>
@@ -513,6 +509,12 @@ tr:hover td { background: #FAFCFF; }
         <button class="eye-btn" onclick="togglePass('forgot-newpass',this)">👁</button>
       </div>
     </div>
+    <button
+    class="btn btn-secondary btn-block"
+    onclick="showPage('page-login')"
+    style="margin-top:12px;">
+    ← Back to Login
+</button><br>
     <button class="btn btn-primary btn-block" id="forgot-btn" onclick="handleForgot()">Reset Password</button>
     <p class="text-sm text-muted mt-3" style="text-align:center">
       Remember your password? <a href="#" onclick="showPage('page-login')">Login</a>
@@ -675,69 +677,171 @@ tr:hover td { background: #FAFCFF; }
       </div>
 
       <!-- ─── APPLY LEAVE ────────────────────────────────────── -->
-      <div id="page-apply" class="hidden">
-        <div class="card" style="max-width:620px">
-          <div class="card-header">
-            <span class="card-title">Apply Leave</span>
-          </div>
-          <div id="apply-alert" class="alert hidden"></div>
-          <div class="form-group">
-            <label>Leave Type</label>
-            <select class="form-control" id="apply-type">
-              <option value="">Select leave type</option>
-              <option>Casual Leave</option>
-              <option>Sick Leave</option>
-              <option>Earned Leave</option>
-              <option>Maternity Leave</option>
-              <option>Paternity Leave</option>
-            </select>
-          </div>
-          <div class="form-2col">
-            <div class="form-group">
-              <label>From Date</label>
-              <input class="form-control" id="apply-from" type="date"/>
-            </div>
-            <div class="form-group">
-              <label>To Date</label>
-              <input class="form-control" id="apply-to" type="date"/>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Reason</label>
-            <textarea class="form-control" id="apply-reason" rows="3" placeholder="Enter reason for leave"></textarea>
-          </div>
-          <div class="form-group">
-            <label>Upload Document (Optional)</label>
-            <input class="form-control" id="apply-doc" type="file" accept=".pdf,.jpg,.png"/>
-          </div>
-          <button class="btn btn-primary btn-block" id="apply-btn" onclick="handleApplyLeave()">
-            Submit Leave
-          </button>
+    <div id="page-apply" class="hidden">
+
+    <div class="card" style="max-width:700px;">
+
+        <div class="card-header">
+            <span class="card-title">
+                Apply Leave
+            </span>
         </div>
-      </div>
+
+        <div id="apply-alert" class="alert hidden"></div>
+
+        <div class="form-group">
+            <label>Leave Type</label>
+
+            <select class="form-control" id="apply-type">
+
+                <option value="">Select Leave Type</option>
+
+                <option>Casual Leave</option>
+
+                <option>Sick Leave</option>
+
+                <option>Earned Leave</option>
+
+                <option>Maternity Leave</option>
+
+                <option>Paternity Leave</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-2col">
+
+            <div class="form-group">
+
+                <label>Start Date</label>
+
+                <input
+                    class="form-control"
+                    type="date"
+                    id="apply-from">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>End Date</label>
+
+                <input
+                    class="form-control"
+                    type="date"
+                    id="apply-to">
+
+            </div>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Reason</label>
+
+            <textarea
+                class="form-control"
+                id="apply-reason"
+                rows="4"
+                placeholder="Enter leave reason"></textarea>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Supporting Document (Optional)</label>
+
+            <input
+                class="form-control"
+                type="file"
+                id="apply-doc"
+                accept=".pdf,.jpg,.jpeg,.png">
+
+        </div>
+
+        <button
+            id="apply-btn"
+            class="btn btn-primary btn-block"
+            onclick="handleApplyLeave()">
+
+            Apply Leave
+
+        </button>
+
+    </div>
+
+</div>
 
       <!-- ─── MY LEAVES ─────────────────────────────────────── -->
       <div id="page-my-leaves" class="hidden">
-        <div class="card">
-          <div class="card-header">
-            <span class="card-title">My Leaves</span>
-            <button class="btn btn-primary btn-sm" onclick="navTo('page-apply',null)">+ Apply Leave</button>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th><th>Leave Type</th><th>From</th><th>To</th><th>Status</th><th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="my-leaves-body">
-                <tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="table-footer" id="my-leaves-footer">Showing — entries</div>
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <span class="card-title">
+
+                My Leave Requests
+
+            </span>
+
         </div>
-      </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+
+                        <th>Leave Type</th>
+
+                        <th>From</th>
+
+                        <th>To</th>
+
+                        <th>Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="my-leaves-body">
+
+                    <tr>
+
+                        <td colspan="6"
+                            style="text-align:center;color:gray">
+
+                            Loading...
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div
+            class="table-footer"
+            id="my-leaves-footer">
+
+            Showing 0 entries
+
+        </div>
+
+    </div>
+
+</div>
 
       <!-- ─── UPDATE LEAVE ──────────────────────────────────── -->
       <div id="page-update-leave" class="hidden">
@@ -784,7 +888,7 @@ tr:hover td { background: #FAFCFF; }
             <span class="card-title">All Leave Requests</span>
             <div class="filter-bar" style="margin-bottom:0">
               <select id="admin-filter" onchange="loadAdminLeaves()">
-                <option value="">All Status</option>
+                <option value="">All </option>
                 <option value="Pending">Pending</option>
                 <option value="Approved">Approved</option>
                 <option value="Rejected">Rejected</option>
@@ -796,7 +900,7 @@ tr:hover td { background: #FAFCFF; }
               <thead>
                 <tr><th>#</th><th>Employee</th><th>Leave Type</th><th>From</th><th>To</th><th>Status</th><th>Actions</th></tr>
               </thead>
-              <tbody id="admin-leaves-body">
+              <tbody id="admin-leaves-body"> 
                 <tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
               </tbody>
             </table>
@@ -804,6 +908,39 @@ tr:hover td { background: #FAFCFF; }
           <div class="table-footer" id="admin-leaves-footer">Showing — entries</div>
         </div>
       </div>
+      <div id="page-emp-list" class="hidden">
+
+    <div class="card">
+
+        <div class="card-header">
+            <span class="card-title">Employee List</span>
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Employee ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody id="employee-table-body">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
 
       <!-- ─── PROFILE VIEW ──────────────────────────────────── -->
       <div id="page-profile" class="hidden">
@@ -950,13 +1087,14 @@ function closeModal() { document.getElementById('modal-overlay').classList.add('
 // ─── PAGE ROUTING ─────────────────────────────────────────────
 const AUTH_PAGES = ['page-register','page-login','page-forgot','page-logout'];
 const APP_PAGES  = ['page-dashboard','page-apply','page-my-leaves','page-update-leave',
-                    'page-admin-leaves','page-profile','page-edit-profile','page-change-pass'];
+                    'page-admin-leaves','page-emp-list','page-profile','page-edit-profile','page-change-pass'];
 const TOPBAR_TITLES = {
   'page-dashboard'    : 'Dashboard',
   'page-apply'        : 'Apply Leave',
   'page-my-leaves'    : 'My Leaves',
   'page-update-leave' : 'Update Leave',
   'page-admin-leaves' : 'All Leave Requests',
+  'page-emp-list':'Employee List',
   'page-profile'      : 'Profile',
   'page-edit-profile' : 'Update Profile',
   'page-change-pass'  : 'Change Password',
@@ -997,6 +1135,8 @@ function navTo(pageId, navBtn) {
   if (pageId === 'page-dashboard')     loadDashboard();
   if (pageId === 'page-my-leaves')     loadMyLeaves();
   if (pageId === 'page-admin-leaves')  loadAdminLeaves();
+  if(pageId==="page-emp-list")
+    loadEmployees();
   if (pageId === 'page-profile')       loadProfile();
   if (pageId === 'page-edit-profile')  prefillEditProfile();
 }
@@ -1027,21 +1167,53 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function setupUserUI(user) {
-  if (!user) return;
-  const initials = (user.full_name || user.name || 'U').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
-  document.getElementById('topbar-avatar').textContent = initials;
-  document.getElementById('topbar-name').textContent   = user.full_name || user.name || 'User';
-  if (user.role === 'admin' || user.role === 'Admin') {
-    if (document.getElementById('nav-admin-leaves')) document.getElementById('nav-admin-leaves').style.display = '';
-    if (document.getElementById('nav-emp-list'))     document.getElementById('nav-emp-list').style.display = '';
-    if (document.getElementById('emp-dashboard'))    document.getElementById('emp-dashboard').style.display  = 'none';
-    if (document.getElementById('admin-dashboard'))  document.getElementById('admin-dashboard').style.display = '';
-  }
+
+    if (!user) return;
+
+    const initials = (user.full_name || user.name || 'U')
+        .split(' ')
+        .map(w => w[0])
+        .join('')
+        .toUpperCase()
+        .slice(0, 2);
+
+    document.getElementById('topbar-avatar').textContent = initials;
+    document.getElementById('topbar-name').textContent = user.full_name || user.name || 'User';
+
+    function show(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "block";
+    }
+
+    function hide(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    }
+
+    if (user.role === "admin") {
+
+        show("nav-admin-leaves");
+        show("nav-emp-list");
+
+        hide("nav-apply");
+        hide("nav-my-leaves");
+        hide("nav-update-leave");
+
+    } else {
+
+        hide("nav-admin-leaves");
+        hide("nav-emp-list");
+
+        show("nav-apply");
+        show("nav-my-leaves");
+        show("nav-update-leave");
+
+    }
+
 }
 
 // ─── 1. REGISTER ─────────────────────────────────────────────
 async function handleRegister() {
-  const empid = document.getElementById('reg-empid').value.trim();
   const name  = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
   const pass  = document.getElementById('reg-pass').value;
@@ -1050,7 +1222,7 @@ async function handleRegister() {
   const alert = document.getElementById('reg-alert');
   alert.classList.add('hidden');
 
-  if (!empid || !name || !email || !pass || !cpass) { showAlert('reg-alert','error','Please fill all fields.'); return; }
+  if (!name || !email || !pass || !cpass) { showAlert('reg-alert','error','Please fill all fields.'); return; }
   if (pass !== cpass) { showAlert('reg-alert','error','Passwords do not match.'); return; }
   if (!terms)         { showAlert('reg-alert','error','Please accept the Terms and Conditions.'); return; }
 
@@ -1058,7 +1230,7 @@ async function handleRegister() {
   try {
     const res = await fetch(`${BASE_URL}/auth/register`, {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ employee_id: empid, full_name: name, email, password: pass }),
+      body: JSON.stringify({ full_name: name, email, password: pass }),
     });
     await handleResponse(res);
     showModal({ icon:'✅', title:'Registered!', sub:'Your account has been created. Please log in.',
@@ -1119,12 +1291,22 @@ async function handleForgot() {
 
 // ─── 6. LOGOUT ────────────────────────────────────────────────
 async function handleLogout() {
-  try {
-    await fetch(`${BASE_URL}/auth/logout`, { method:'POST', headers: authHeaders() });
-  } catch {}
-  removeToken();
-  document.getElementById('app-shell').classList.add('hidden');
-  showPage('page-logout');
+
+    const confirmLogout = confirm("Are you sure you want to logout?");
+
+    if (!confirmLogout) {
+        return;
+    }
+
+    try {
+        await logoutUser();
+    } catch (e) {
+        console.error(e);
+    }
+
+    document.getElementById("app-shell").classList.add("hidden");
+
+    showPage("page-login");
 }
 
 // ─── 4. CHANGE PASSWORD ──────────────────────────────────────
@@ -1345,43 +1527,213 @@ function confirmDeleteLeave(id) {
 
 // ─── 11. ADMIN ALL LEAVES ─────────────────────────────────────
 async function loadAdminLeaves() {
-  const tbody  = document.getElementById('admin-leaves-body');
-  const status = document.getElementById('admin-filter').value;
-  tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>';
-  try {
-    const params = new URLSearchParams();
-    if (status) params.set('status', status);
-    const res = await fetch(`${BASE_URL}/admin/leaves?${params}`, { headers: authHeaders() });
-    const data = await handleResponse(res);
-    const arr = Array.isArray(data) ? data : (data.leaves || data.data || []);
-    if (!arr.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted)">No records found.</td></tr>';
-      document.getElementById('admin-leaves-footer').textContent = 'No entries';
-      return;
+
+    const tbody = document.getElementById("admin-leaves-body");
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="8" style="text-align:center;">
+                Loading...
+            </td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            `${BASE_URL}/admin/leaves`,
+            {
+                headers: authHeaders()
+            }
+        );
+
+        let leaves = await handleResponse(response);
+
+const filter =
+document.getElementById("admin-filter").value;
+
+if(filter !== ""){
+
+    leaves = leaves.filter(
+        leave => leave.status === filter
+    );
+
+}
+
+        tbody.innerHTML = "";
+
+        leaves.forEach(leave => {
+
+            tbody.innerHTML += `
+            <tr>
+
+                <td>${leave.employee_id}</td>
+
+                <td>${leave.leave_type}</td>
+
+                <td>${leave.start_date}</td>
+
+                <td>${leave.end_date}</td>
+
+                <td>${leave.status}</td>
+
+                <td>
+                    ${leave.support_document
+                        ? `<a href="http://localhost:8000/${leave.support_document}" target="_blank">View</a>`
+                        : "No File"}
+                </td>
+
+                <td>
+
+                    ${
+                        leave.status === "Pending"
+
+                        ?
+
+                        `
+
+                        <button onclick="approveLeave(${leave.id})">
+                            Approve
+                        </button>
+
+                        <button onclick="rejectLeave(${leave.id})">
+                            Reject
+                        </button>
+
+                        `
+
+                        :
+
+                        leave.status
+
+                    }
+
+                </td>
+
+            </tr>
+            `;
+
+        });
+
     }
-    tbody.innerHTML = arr.map((l, i) => `
-      <tr>
-        <td>${i+1}</td>
-        <td>${l.employee_id || '—'}</td>
-        <td>${l.leave_type}</td>
-        <td>${fmtDate(l.start_date)}</td>
-        <td>${fmtDate(l.end_date)}</td>
-        <td><span class="badge badge-${(l.status||'').toLowerCase()}">${l.status}</span></td>
-        <td>
-          <div class="action-btns">
-            ${l.status === 'Pending' ? `
-            <button class="action-btn ok"     title="Approve" onclick="handleApproveLeave('${l.id||l._id}')">✅</button>
-            <button class="action-btn reject"  title="Reject"  onclick="handleRejectLeave('${l.id||l._id}')">❌</button>
-            ` : ''}
-            <button class="action-btn view" title="View" onclick="viewLeaveDetails(${JSON.stringify(l).split('"').join('&quot;')})">👁</button>
-          </div>
-        </td>
-      </tr>`).join('');
-    document.getElementById('admin-leaves-footer').textContent =
-      `Showing 1 to ${arr.length} of ${arr.length} entries`;
-  } catch(e) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--red)">${e.message}</td></tr>`;
-  }
+
+    catch (error) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8">${error.message}</td>
+            </tr>
+        `;
+
+    }
+
+}
+async function approveLeave(leaveId) {
+
+    try {
+
+        const response = await fetch(
+            `${BASE_URL}/admin/approve/${leaveId}`,
+            {
+                method: "PUT",
+                headers: authHeaders()
+            }
+        );
+
+        await handleResponse(response);
+
+        alert("Leave Approved Successfully");
+
+        loadAdminLeaves();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+
+async function rejectLeave(leaveId) {
+
+    try {
+
+        const response = await fetch(
+            `${BASE_URL}/admin/reject/${leaveId}`,
+            {
+                method: "PUT",
+                headers: authHeaders()
+            }
+        );
+
+        await handleResponse(response);
+
+        alert("Leave Rejected Successfully");
+
+        loadAdminLeaves();
+
+    } catch (error) {
+
+        alert(error.message);
+
+    }
+
+}
+async function loadEmployees() {
+
+    const tbody = document.getElementById("employee-table-body");
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="5" style="text-align:center;">Loading...</td>
+        </tr>
+    `;
+
+    try {
+
+        const response = await fetch(
+            `${BASE_URL}/admin/employees`,
+            {
+                headers: authHeaders()
+            }
+        );
+
+        const employees = await handleResponse(response);
+
+        tbody.innerHTML = "";
+
+        employees.forEach(emp => {
+
+            tbody.innerHTML += `
+                <tr>
+
+                    <td>${emp.employee_id}</td>
+
+                    <td>${emp.full_name}</td>
+
+                    <td>${emp.email}</td>
+
+                    <td>${emp.role}</td>
+
+                    <td>${emp.is_active ? "Active" : "Inactive"}</td>
+
+                </tr>
+            `;
+
+        });
+
+    }
+
+    catch (error) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="5">${error.message}</td>
+            </tr>
+        `;
+
+    }
+
 }
 
 // ─── 12. ADMIN APPROVE ───────────────────────────────────────
@@ -1416,49 +1768,76 @@ async function handleRejectLeave(id) {
 
 // ─── 16. DASHBOARD ───────────────────────────────────────────
 async function loadDashboard() {
-  const user = getStoredUser();
-  const isAdmin = user?.role === 'Admin' || user?.role === 'admin';
-  try {
-    // Backend only has GET /dashboard/employee (returns stats for the current user)
-    // Admins also use this endpoint; for a full overview they use GET /admin/leaves
-    const res  = await fetch(`${BASE_URL}/dashboard/employee`, { headers: authHeaders() });
-    const data = await handleResponse(res);
-    const total    = data.total_leaves || 0;
-    const approved = data.approved || 0;
-    const pending  = data.pending  || 0;
-    const rejected = data.rejected || 0;
 
-    if (isAdmin) {
-      // Admin dashboard cards — reuse employee stats
-      if (document.getElementById('adm-total'))    document.getElementById('adm-total').textContent    = total;
-      if (document.getElementById('adm-approved')) document.getElementById('adm-approved').textContent = approved;
-      if (document.getElementById('adm-pending'))  document.getElementById('adm-pending').textContent  = pending;
-      if (document.getElementById('adm-rejected')) document.getElementById('adm-rejected').textContent = rejected;
-      const max = Math.max(approved, pending, rejected, 1);
-      const h = v => Math.max(8, Math.round((v / max) * 80));
-      if (document.getElementById('adm-bar-approved')) document.getElementById('adm-bar-approved').style.height = h(approved) + 'px';
-      if (document.getElementById('adm-bar-pending'))  document.getElementById('adm-bar-pending').style.height  = h(pending)  + 'px';
-      if (document.getElementById('adm-bar-rejected')) document.getElementById('adm-bar-rejected').style.height = h(rejected) + 'px';
-    } else {
-      document.getElementById('emp-total').textContent    = total;
-      document.getElementById('emp-approved').textContent = approved;
-      document.getElementById('emp-pending').textContent  = pending;
-      document.getElementById('emp-rejected').textContent = rejected;
-      document.getElementById('donut-total').textContent  = total;
-      if (total > 0) {
-        const cA = Math.round((approved/total)*100);
-        const cP = Math.round((pending/total)*100);
-        const cR = Math.round((rejected/total)*100);
-        document.getElementById('donut-approved').setAttribute('stroke-dasharray', `${cA} ${100-cA}`);
-        document.getElementById('donut-pending').setAttribute('stroke-dasharray',  `${cP} ${100-cP}`);
-        document.getElementById('donut-pending').setAttribute('stroke-dashoffset', `-${cA}`);
-        document.getElementById('donut-rejected').setAttribute('stroke-dasharray', `${cR} ${100-cR}`);
-        document.getElementById('donut-rejected').setAttribute('stroke-dashoffset',`-${cA+cP}`);
-      }
+    console.log("Dashboard Loaded");
+    const user = getStoredUser();
+    const isAdmin = user?.role?.toLowerCase() === "admin";
+
+    try {
+
+        let data;
+
+        if (isAdmin) {
+
+            const response = await fetch(
+                `${BASE_URL}/dashboard/admin`,
+                {
+                    headers: authHeaders()
+                }
+            );
+
+            data = await handleResponse(response);
+            console.log(data);
+
+            document.getElementById("admin-dashboard").style.display = "block";
+            document.getElementById("emp-dashboard").style.display = "none";
+
+            document.getElementById("adm-total").textContent = data.total_requests;
+            document.getElementById("adm-approved").textContent = data.approved;
+            document.getElementById("adm-pending").textContent = data.pending;
+            document.getElementById("adm-rejected").textContent = data.rejected;
+
+            const max = Math.max(data.approved, data.pending, data.rejected, 1);
+
+            document.getElementById("adm-bar-approved").style.height =
+                Math.max(10, (data.approved / max) * 100) + "px";
+
+            document.getElementById("adm-bar-pending").style.height =
+                Math.max(10, (data.pending / max) * 100) + "px";
+
+            document.getElementById("adm-bar-rejected").style.height =
+                Math.max(10, (data.rejected / max) * 100) + "px";
+
+        } else {
+
+            const response = await fetch(
+                `${BASE_URL}/dashboard/employee`,
+                {
+                    headers: authHeaders()
+                }
+            );
+
+            data = await handleResponse(response);
+
+
+            document.getElementById("admin-dashboard").style.display = "none";
+            document.getElementById("emp-dashboard").style.display = "block";
+
+            document.getElementById("emp-total").textContent = data.total_leaves;
+            document.getElementById("emp-approved").textContent = data.approved;
+            document.getElementById("emp-pending").textContent = data.pending;
+            document.getElementById("emp-rejected").textContent = data.rejected;
+            document.getElementById("donut-total").textContent = data.total_leaves;
+
+        }
+
+    } catch (e) {
+
+        console.error("Dashboard Error:", e);
+
     }
-  } catch(e) { console.warn('Dashboard load failed:', e.message); }
-}
 
+}
 // ─── HELPERS ─────────────────────────────────────────────────
 function showAlert(id, type, msg) {
   const el = document.getElementById(id);
@@ -1481,6 +1860,9 @@ function isoDate(d) {
   if (isNaN(dt)) return d;
   return dt.toISOString().split('T')[0];
 }
+
 </script>
+<script src="js/api.js"></script>
+<script src="js/script.js"></script>
 </body>
 </html>

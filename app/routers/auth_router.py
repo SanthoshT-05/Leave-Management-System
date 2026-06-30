@@ -22,6 +22,7 @@ router = APIRouter(
 @router.post("/register")
 def register(user: UserRegister, db: Session = Depends(get_db)):
 
+    # Check if email already exists
     existing_user = db.query(User).filter(
         User.email == user.email
     ).first()
@@ -32,11 +33,29 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
             detail="Email already registered"
         )
 
+    # Generate Employee ID automatically
+    prefix = "EMP"
+
+    last_user = (
+        db.query(User)
+        .filter(User.employee_id.like(f"{prefix}%"))
+        .order_by(User.id.desc())
+        .first()
+    )
+
+    if last_user:
+        last_number = int(last_user.employee_id.replace(prefix, ""))
+        employee_id = f"{prefix}{last_number + 1:03d}"
+    else:
+        employee_id = f"{prefix}001"
+
+    # Create new employee
     new_user = User(
-        employee_id=user.employee_id,
+        employee_id=employee_id,
         full_name=user.full_name,
         email=user.email,
-        password=hash_password(user.password)
+        password=hash_password(user.password),
+        role="employee"
     )
 
     db.add(new_user)
@@ -44,7 +63,8 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
     db.refresh(new_user)
 
     return {
-        "message": "User Registered Successfully"
+        "message": "User Registered Successfully",
+        "employee_id": employee_id
     }
 
 @router.post("/login")

@@ -25,4 +25,4 @@ class LeaveRequest(Base):
 
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    document = Column(String(255), nullable=True)
+    support_document = Column(String(255), nullable=True)

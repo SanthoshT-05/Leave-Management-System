@@ -2,7 +2,7 @@ from pydantic import BaseModel, EmailStr
 
 
 class UserRegister(BaseModel):
-    employee_id: str
+    
     full_name: str
     email: EmailStr
     password: str
