@@ -6,11 +6,11 @@
 const BASE_URL = window.API_BASE_URL || 'http://localhost:8000';
 
 // ─── Token helpers ───────────────────────────────────────────
-const getToken   = () => localStorage.getItem('access_token');
-const setToken   = (t) => localStorage.setItem('access_token', t);
+const getToken   = () => sessionStorage.getItem('access_token');
+const setToken   = (t) => sessionStorage.setItem('access_token', t);
 const removeToken = () => {
-  localStorage.removeItem('access_token');
-  localStorage.removeItem('user');
+  sessionStorage.removeItem('access_token');
+  sessionStorage.removeItem('user');
 };
 
 function authHeaders(isFormData = false) {
@@ -199,5 +199,5 @@ async function getEmployeeDashboard() {
 // ─── Auth guard ───────────────────────────────────────────────
 function isLoggedIn() { return !!getToken(); }
 function getStoredUser() {
-  try { return JSON.parse(localStorage.getItem('user')); } catch { return null; }
+  try { return JSON.parse(sessionStorage.getItem('user')); } catch { return null; }
 }

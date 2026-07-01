@@ -1043,9 +1043,9 @@ window.API_BASE_URL = 'http://localhost:8000'; // ← change to your backend URL
 const BASE_URL = window.API_BASE_URL;
 
 // ─── TOKEN HELPERS ───────────────────────────────────────────
-const getToken = () => localStorage.getItem('access_token');
-const setToken = t  => localStorage.setItem('access_token', t);
-const removeToken = () => { localStorage.removeItem('access_token'); localStorage.removeItem('user'); };
+const getToken = () => sessionStorage.getItem('access_token');
+const setToken = t  => sessionStorage.setItem('access_token', t);
+const removeToken = () => { sessionStorage.removeItem('access_token'); sessionStorage.removeItem('user'); };
 function authHeaders(isFormData = false) {
   const h = { Authorization: `Bearer ${getToken()}` };
   if (!isFormData) h['Content-Type'] = 'application/json';
@@ -1056,7 +1056,7 @@ async function handleResponse(res) {
   if (!res.ok) throw new Error(data.detail || data.message || `Error ${res.status}`);
   return data;
 }
-function getStoredUser() { try { return JSON.parse(localStorage.getItem('user')); } catch { return null; } }
+function getStoredUser() { try { return JSON.parse(sessionStorage.getItem('user')); } catch { return null; } }
 
 // ─── TOAST ───────────────────────────────────────────────────
 function toast(msg, type = 'success') {
@@ -1156,18 +1156,28 @@ function setLoading(btnId, loading) {
 }
 
 // ─── INIT ─────────────────────────────────────────────────────
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   // Prevent past dates and enforce start <= end on leave forms
   const today = new Date().toISOString().split('T')[0];
   ['apply-from','apply-to','update-from','update-to'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.min = today;
   });
+
+  // Verify token with server — don't trust sessionStorage alone
   if (getToken()) {
-    document.getElementById('app-shell').classList.remove('hidden');
-    const user = getStoredUser();
-    setupUserUI(user);
-    navTo('page-dashboard', null);
+    try {
+      const res = await fetch(`${BASE_URL}/auth/me`, { headers: authHeaders() });
+      if (!res.ok) throw new Error('Invalid token');
+      const me = await res.json();
+      document.getElementById('app-shell').classList.remove('hidden');
+      setupUserUI(me);
+      navTo('page-dashboard', null);
+    } catch {
+      // Token is stale/expired/invalid — clear it and force login
+      removeToken();
+      showPage('page-login');
+    }
   } else {
     showPage('page-login');
   }
@@ -1280,7 +1290,7 @@ async function handleLogin() {
     let user = {};
     try {
       user = await fetch(`${BASE_URL}/auth/me`, { headers: authHeaders() }).then(handleResponse);
-      localStorage.setItem('user', JSON.stringify(user));
+      sessionStorage.setItem('user', JSON.stringify(user));
     } catch {}
     setupUserUI(user);
     document.getElementById('app-shell').classList.remove('hidden');
@@ -1312,20 +1322,14 @@ async function handleForgot() {
 
 // ─── 6. LOGOUT ────────────────────────────────────────────────
 async function handleLogout() {
+  const confirmLogout = confirm('Are you sure you want to logout?');
+  if (!confirmLogout) return;
 
-    const confirmLogout = confirm("Are you sure you want to logout?");
+  // Always clear token directly — never rely on api.js alone
+  removeToken();
+  try { await logoutUser(); } catch {}
 
-    if (!confirmLogout) {
-        return;
-    }
-
-    try {
-        await logoutUser();
-    } catch (e) {
-        console.error(e);
-    }
-
-    document.getElementById("app-shell").classList.add("hidden");
+  document.getElementById('app-shell').classList.add('hidden');
 
     showPage("page-login");
 }
@@ -1409,7 +1413,7 @@ async function handleUpdateProfile() {
     const user = getStoredUser() || {};
     user.full_name = name;
     user.email = email;
-    localStorage.setItem('user', JSON.stringify(user));
+    sessionStorage.setItem('user', JSON.stringify(user));
     setupUserUI(user);
     showModal({ icon:'✅', title:'Profile Updated!', sub:'Your profile has been updated successfully.',
       actions:[{ label:'OK', cls:'btn-primary', fn: ()=>{ closeModal(); navTo('page-profile', null); } }]
