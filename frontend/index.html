@@ -719,7 +719,8 @@ tr:hover td { background: #FAFCFF; }
                 <input
                     class="form-control"
                     type="date"
-                    id="apply-from">
+                    id="apply-from"
+                    onchange="const t=document.getElementById('apply-to');t.min=this.value;if(t.value&&t.value<this.value)t.value=this.value;">
 
             </div>
 
@@ -862,7 +863,7 @@ tr:hover td { background: #FAFCFF; }
           <div class="form-2col">
             <div class="form-group">
               <label>From Date</label>
-              <input class="form-control" id="update-from" type="date"/>
+              <input class="form-control" id="update-from" type="date" onchange="const t=document.getElementById('update-to');t.min=this.value;if(t.value&&t.value<this.value)t.value=this.value;"/>
             </div>
             <div class="form-group">
               <label>To Date</label>
@@ -1156,6 +1157,12 @@ function setLoading(btnId, loading) {
 
 // ─── INIT ─────────────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
+  // Prevent past dates and enforce start <= end on leave forms
+  const today = new Date().toISOString().split('T')[0];
+  ['apply-from','apply-to','update-from','update-to'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.min = today;
+  });
   if (getToken()) {
     document.getElementById('app-shell').classList.remove('hidden');
     const user = getStoredUser();
@@ -1213,6 +1220,16 @@ function setupUserUI(user) {
 }
 
 // ─── 1. REGISTER ─────────────────────────────────────────────
+// ─── PASSWORD VALIDATOR (matches backend rules) ───────────────
+function validatePassword(pass) {
+  if (pass.length < 8 || pass.length > 20)
+    return 'Password must be 8–20 characters long.';
+  const pattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#^()_\-+=])[A-Za-z\d@$!%*?&#^()_\-+=]{8,20}$/;
+  if (!pattern.test(pass))
+    return 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&#^()_-+=).';
+  return null; // null = valid
+}
+
 async function handleRegister() {
   const name  = document.getElementById('reg-name').value.trim();
   const email = document.getElementById('reg-email').value.trim();
@@ -1223,6 +1240,8 @@ async function handleRegister() {
   alert.classList.add('hidden');
 
   if (!name || !email || !pass || !cpass) { showAlert('reg-alert','error','Please fill all fields.'); return; }
+  const passErr = validatePassword(pass);
+  if (passErr)        { showAlert('reg-alert','error', passErr); return; }
   if (pass !== cpass) { showAlert('reg-alert','error','Passwords do not match.'); return; }
   if (!terms)         { showAlert('reg-alert','error','Please accept the Terms and Conditions.'); return; }
 
@@ -1277,6 +1296,8 @@ async function handleForgot() {
   const email   = document.getElementById('forgot-email').value.trim();
   const newPass = document.getElementById('forgot-newpass').value;
   if (!email || !newPass) { showAlert('forgot-alert','error','Please enter your email and new password.'); return; }
+  const forgotPassErr = validatePassword(newPass);
+  if (forgotPassErr)  { showAlert('forgot-alert','error', forgotPassErr); return; }
   setLoading('forgot-btn', true);
   try {
     const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
@@ -1315,6 +1336,8 @@ async function handleChangePassword() {
   const nw  = document.getElementById('cp-new').value;
   const con = document.getElementById('cp-confirm').value;
   if (!cur || !nw || !con) { showAlert('cp-alert','error','Please fill all fields.'); return; }
+  const cpPassErr = validatePassword(nw);
+  if (cpPassErr)           { showAlert('cp-alert','error', cpPassErr); return; }
   if (nw !== con)          { showAlert('cp-alert','error','Passwords do not match.'); return; }
   setLoading('cp-btn', true);
   try {
@@ -1492,6 +1515,7 @@ async function handleUpdateLeave() {
   const reason = document.getElementById('update-reason').value.trim();
   const doc    = document.getElementById('update-doc').files[0];
   if (!type || !from || !to || !reason) { showAlert('update-alert','error','Please fill all fields.'); return; }
+  if (new Date(from) > new Date(to))   { showAlert('update-alert','error','End date cannot be before start date.'); return; }
   setLoading('update-btn', true);
   try {
     // Backend update uses JSON body (LeaveUpdate schema), not FormData

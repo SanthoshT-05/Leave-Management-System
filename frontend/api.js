@@ -27,7 +27,7 @@ async function handleResponse(res) {
 
 // ─── 1. POST /auth/register ──────────────────────────────────
 // Schema: UserRegister { full_name, email, password } — employee_id is auto-assigned by backend
-export async function registerUser({ fullName, email, password }) {
+async function registerUser({ fullName, email, password }) {
   const res = await fetch(`${BASE_URL}/auth/register`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -38,7 +38,7 @@ export async function registerUser({ fullName, email, password }) {
 
 // ─── 2. POST /auth/login ─────────────────────────────────────
 // Backend uses OAuth2PasswordRequestForm — must send as form-data with 'username' field
-export async function loginUser({ email, password }) {
+async function loginUser({ email, password }) {
   const fd = new FormData();
   fd.append('username', email);   // OAuth2 uses 'username', not 'email'
   fd.append('password', password);
@@ -53,14 +53,14 @@ export async function loginUser({ email, password }) {
 
 // ─── 3. GET /auth/me ─────────────────────────────────────────
 // Returns JWT payload: { sub (email), employee_id, role }
-export async function getCurrentUser() {
+async function getCurrentUser() {
   const res = await fetch(`${BASE_URL}/auth/me`, { headers: authHeaders() });
   return handleResponse(res);
 }
 
 // ─── 4. PUT /auth/change-password ────────────────────────────
 // Schema: ChangePassword { old_password, new_password }
-export async function changePassword({ oldPassword, newPassword }) {
+async function changePassword({ oldPassword, newPassword }) {
   const res = await fetch(`${BASE_URL}/auth/change-password`, {
     method: 'PUT',
     headers: authHeaders(),
@@ -71,7 +71,7 @@ export async function changePassword({ oldPassword, newPassword }) {
 
 // ─── 5. PUT /auth/forgot-password ────────────────────────────
 // Schema: ForgotPassword { email, new_password }
-export async function forgotPassword({ email, newPassword }) {
+async function forgotPassword({ email, newPassword }) {
   const res = await fetch(`${BASE_URL}/auth/forgot-password`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -81,7 +81,7 @@ export async function forgotPassword({ email, newPassword }) {
 }
 
 // ─── 6. POST /auth/logout ────────────────────────────────────
-export async function logoutUser() {
+async function logoutUser() {
   try {
     await fetch(`${BASE_URL}/auth/logout`, { method: 'POST', headers: authHeaders() });
   } finally {
@@ -91,7 +91,7 @@ export async function logoutUser() {
 
 // ─── 7. POST /leave/apply ────────────────────────────────────
 // Sends FormData with fields: leave_type, start_date, end_date, reason, document (optional)
-export async function applyLeave({ leaveType, startDate, endDate, reason, document }) {
+async function applyLeave({ leaveType, startDate, endDate, reason, document }) {
   const fd = new FormData();
   fd.append('leave_type', leaveType);
   fd.append('start_date', startDate);
@@ -108,14 +108,14 @@ export async function applyLeave({ leaveType, startDate, endDate, reason, docume
 
 // ─── 8. GET /leave/my-leaves ─────────────────────────────────
 // Returns list of LeaveRequest objects with: id, employee_id, leave_type, start_date, end_date, reason, status
-export async function getMyLeaves() {
+async function getMyLeaves() {
   const res = await fetch(`${BASE_URL}/leave/my-leaves`, { headers: authHeaders() });
   return handleResponse(res);
 }
 
 // ─── 9. PUT /leave/update/{leave_id} ─────────────────────────
 // Schema: LeaveUpdate { leave_type, start_date, end_date, reason } — JSON body, not FormData
-export async function updateLeave(leaveId, { leaveType, startDate, endDate, reason }) {
+async function updateLeave(leaveId, { leaveType, startDate, endDate, reason }) {
   const res = await fetch(`${BASE_URL}/leave/update/${leaveId}`, {
     method: 'PUT',
     headers: authHeaders(),
@@ -125,7 +125,7 @@ export async function updateLeave(leaveId, { leaveType, startDate, endDate, reas
 }
 
 // ─── 10. DELETE /leave/delete/{leave_id} ─────────────────────
-export async function deleteLeave(leaveId) {
+async function deleteLeave(leaveId) {
   const res = await fetch(`${BASE_URL}/leave/delete/${leaveId}`, {
     method: 'DELETE',
     headers: authHeaders(),
@@ -135,13 +135,13 @@ export async function deleteLeave(leaveId) {
 
 // ─── 11. GET /admin/leaves ───────────────────────────────────
 // Returns all LeaveRequest objects; filter by status client-side (backend returns all)
-export async function getAllLeaves() {
+async function getAllLeaves() {
   const res = await fetch(`${BASE_URL}/admin/leaves`, { headers: authHeaders() });
   return handleResponse(res);
 }
 
 // ─── 12. PUT /admin/approve/{leave_id} ───────────────────────
-export async function approveLeave(leaveId) {
+async function approveLeave(leaveId) {
   const res = await fetch(`${BASE_URL}/admin/approve/${leaveId}`, {
     method: 'PUT',
     headers: authHeaders(),
@@ -150,7 +150,7 @@ export async function approveLeave(leaveId) {
 }
 
 // ─── 13. PUT /admin/reject/{leave_id} ────────────────────────
-export async function rejectLeave(leaveId) {
+async function rejectLeave(leaveId) {
   const res = await fetch(`${BASE_URL}/admin/reject/${leaveId}`, {
     method: 'PUT',
     headers: authHeaders(),
@@ -160,14 +160,14 @@ export async function rejectLeave(leaveId) {
 
 // ─── 14. GET /profile/me ─────────────────────────────────────
 // Returns full User model: { id, employee_id, full_name, email, role, profile_image, is_active, created_at }
-export async function getProfile() {
+async function getProfile() {
   const res = await fetch(`${BASE_URL}/profile/me`, { headers: authHeaders() });
   return handleResponse(res);
 }
 
 // ─── 15. PUT /profile/update ─────────────────────────────────
 // Schema: ProfileUpdate { full_name, email } — only these two fields supported
-export async function updateProfile({ fullName, email }) {
+async function updateProfile({ fullName, email }) {
   const res = await fetch(`${BASE_URL}/profile/update`, {
     method: 'PUT',
     headers: authHeaders(),
@@ -177,7 +177,7 @@ export async function updateProfile({ fullName, email }) {
 }
 
 // ─── 16. POST /profile/upload-avatar ─────────────────────────
-export async function uploadAvatar(file) {
+async function uploadAvatar(file) {
   const fd = new FormData();
   fd.append('file', file);
   const res = await fetch(`${BASE_URL}/profile/upload-avatar`, {
@@ -191,13 +191,13 @@ export async function uploadAvatar(file) {
 // ─── 17. GET /dashboard/employee ─────────────────────────────
 // Returns: { total_leaves, approved, rejected, pending }
 // NOTE: There is NO /dashboard/admin endpoint in the backend. Admins use this same endpoint.
-export async function getEmployeeDashboard() {
+async function getEmployeeDashboard() {
   const res = await fetch(`${BASE_URL}/dashboard/employee`, { headers: authHeaders() });
   return handleResponse(res);
 }
 
 // ─── Auth guard ───────────────────────────────────────────────
-export function isLoggedIn() { return !!getToken(); }
-export function getStoredUser() {
+function isLoggedIn() { return !!getToken(); }
+function getStoredUser() {
   try { return JSON.parse(localStorage.getItem('user')); } catch { return null; }
 }

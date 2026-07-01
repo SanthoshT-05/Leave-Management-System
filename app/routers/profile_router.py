@@ -81,3 +81,23 @@ def upload_avatar(
         "message": "Profile image uploaded successfully",
         "profile_image": filepath
     }
+@router.delete("/remove-avatar")
+def remove_avatar(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+
+    user = db.query(User).filter(
+        User.email == current_user["sub"]
+    ).first()
+
+    if user.profile_image and os.path.exists(user.profile_image):
+        os.remove(user.profile_image)
+
+    user.profile_image = None
+
+    db.commit()
+
+    return {
+        "message": "Profile picture removed successfully"
+    }

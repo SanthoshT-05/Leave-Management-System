@@ -24,6 +24,18 @@ def apply_leave(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
+    
+    if start_date < date.today():
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be in the past."
+        )
+
+    if end_date < start_date:
+        raise HTTPException(
+            status_code=400,
+            detail="End date cannot be earlier than the start date."
+        )
 
     filepath = None
 
@@ -112,6 +124,19 @@ def update_leave(
         raise HTTPException(
             status_code=400,
             detail="Only pending leave requests can be updated"
+        )
+
+    # Date Validation
+    if updated_leave.start_date < date.today():
+        raise HTTPException(
+            status_code=400,
+            detail="Start date cannot be in the past."
+        )
+
+    if updated_leave.end_date < updated_leave.start_date:
+        raise HTTPException(
+            status_code=400,
+            detail="End date cannot be earlier than the start date."
         )
 
     leave.leave_type = updated_leave.leave_type
